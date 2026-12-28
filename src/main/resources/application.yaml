@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: oidcproxy
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${CLIENT_ID}
+            client-secret: ${CLIENT_SECRET}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: main_route
+              uri: http://192.168.1.60:7000
+              predicates:
+                - Host=*
+app:
+  filters:
+    usernames:
+      - elisevgeniy
