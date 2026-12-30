@@ -17,7 +17,7 @@ class AppConfig (
         jwkSetUri = env.getProperty("PROVIDER_JWK_SET_URL", ""),
         issuerUri = env.getProperty("PROVIDER_ISSUER_URL", ""),
         userInfoUri = env.getProperty("PROVIDER_USERINFO_URL", ""),
-        userNameAttributeName = env.getProperty("PROVIDER_USER_NAME_ATTRIBUTE_NAME", ""),
+        usernameAttributeName = env.getProperty("PROVIDER_USERNAME_ATTRIBUTE_NAME", ""),
     )
 
     val filters: Filters = Filters(
@@ -35,7 +35,7 @@ class AppConfig (
         val jwkSetUri: String?,
         val issuerUri: String?,
         val userInfoUri: String?,
-        val userNameAttributeName: String?,
+        val usernameAttributeName: String?,
     )
 
     data class Filters(

@@ -2,6 +2,7 @@ package piece.of.cake.oidcproxy
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.security.config.oauth2.client.CommonOAuth2Provider
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcReactiveOAuth2UserService
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest
 import org.springframework.security.oauth2.client.userinfo.DefaultReactiveOAuth2UserService
@@ -14,10 +15,8 @@ import reactor.core.publisher.Mono
 
 @Configuration
 class AuthFilterConfig(
-    private val appConfig: AppConfig
+    private val validateService: FilterService,
 ) {
-    fun validateUsername(username: String): Boolean =
-        appConfig.filters.usernames.isEmpty() || appConfig.filters.usernames.contains(username)
 
     @Bean
     fun oauth2UserService(): ReactiveOAuth2UserService<OAuth2UserRequest, OAuth2User> {
@@ -26,13 +25,10 @@ class AuthFilterConfig(
         return ReactiveOAuth2UserService { userRequest ->
             baseService.loadUser(userRequest)
                 .flatMap { oAuth2User ->
-                    val username = oAuth2User.getAttribute("login")
-                        ?: oAuth2User.name
-
-                    if (validateUsername(username)) {
+                    if (validateService.validate(oAuth2User)) {
                         Mono.just(oAuth2User)
                     } else {
-                        Mono.error(OAuth2AuthenticationException("Пользователь '$username' не допущен"))
+                        Mono.error(OAuth2AuthenticationException("Пользователь '${oAuth2User.name}' не допущен"))
                     }
                 }
         }
@@ -45,13 +41,10 @@ class AuthFilterConfig(
         return ReactiveOAuth2UserService { userRequest ->
             baseService.loadUser(userRequest)
                 .flatMap { oidcUser ->
-                    val username = oidcUser.getAttribute<String>("preferred_username")
-                        ?: oidcUser.name
-
-                    if (validateUsername(username)) {
+                    if (validateService.validate(oidcUser)) {
                         Mono.just(oidcUser)
                     } else {
-                        Mono.error(OAuth2AuthenticationException("Пользователь '$username' не в белом списке"))
+                        Mono.error(OAuth2AuthenticationException("Пользователь '${oidcUser.name}' не допущен"))
                     }
                 }
         }

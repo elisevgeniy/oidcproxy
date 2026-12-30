@@ -51,7 +51,7 @@ class SecurityConfig(
                 .scope(appConfig.provider.scope)
                 .jwkSetUri(appConfig.provider.jwkSetUri)
                 .userInfoUri(appConfig.provider.userInfoUri)
-                .userNameAttributeName(appConfig.provider.userNameAttributeName)
+                .userNameAttributeName(appConfig.provider.usernameAttributeName)
         }
 
         val registration = resolveProvider()
